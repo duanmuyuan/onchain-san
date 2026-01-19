@@ -67,6 +67,11 @@ export class BSCScannerService {
 
   /**
    * 解析 ERC20 Transfer 事件
+   * 
+   * 说明：
+   * - Transfer 事件签名是 ERC20 标准的一部分，所有 ERC20 代币都使用相同的签名
+   * - 签名格式：Transfer(address,address,uint256) 的 keccak256 哈希
+   * - 这不是地址，而是事件签名的哈希值，用于在日志中识别 Transfer 事件
    */
   parseTransferLogs(logs: readonly ethers.Log[]): Array<{
     from: string;
@@ -74,7 +79,9 @@ export class BSCScannerService {
     amount: string;
     tokenAddress: string;
   }> {
-    const transferEventSignature = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'; // Transfer(address,address,uint256)
+    // ERC20 Transfer 事件签名：Transfer(address indexed from, address indexed to, uint256 value)
+    // 使用 ethers.id() 计算事件签名的 keccak256 哈希，而不是硬编码
+    const transferEventSignature = ethers.id('Transfer(address,address,uint256)');
     const transfers: Array<{ from: string; to: string; amount: string; tokenAddress: string }> = [];
 
     for (const log of logs) {
@@ -184,16 +191,34 @@ export class BSCScannerService {
       confirmations: config.networks.bsc.blockConfirmations,
     });
 
-    // Transfer 事件签名: Transfer(address,address,uint256)
-    const transferEventSignature = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+    // ERC20 Transfer 事件签名：Transfer(address indexed from, address indexed to, uint256 value)
+    // 这是 ERC20 标准的事件签名，所有 ERC20 代币（USDT、USDC、CMSMINT 等）都使用相同的签名
+    // 使用 ethers.id() 计算事件签名的 keccak256 哈希，而不是硬编码
+    const transferEventSignature = ethers.id('Transfer(address,address,uint256)');
 
     try {
       // 获取所有白名单地址
       const allAddresses = new Set<string>();
+      // 获取所有白名单中的 tokenAddress（只扫描指定的 Token）
+      const whitelistTokenAddresses = new Set<string>();
       whitelist.forEach((item) => {
         allAddresses.add(item.userAddress.toLowerCase());
         allAddresses.add(item.userWhitelistAddress1.toLowerCase());
         allAddresses.add(item.userWhitelistAddress2.toLowerCase());
+        // 收集白名单中的 tokenAddress（如果存在）
+        if (item.tokenAddress) {
+          whitelistTokenAddresses.add(item.tokenAddress.toLowerCase());
+        }
+      });
+
+      // 只扫描白名单中指定的 tokenAddress，如果没有则直接返回
+      if (whitelistTokenAddresses.size === 0) {
+        logger.warn('白名单中没有 tokenAddress，跳过扫描（只扫描 tokenAddress 指定的代币转账）');
+        return [];
+      }
+
+      logger.info(`只扫描以下 Token: ${Array.from(whitelistTokenAddresses).join(', ')}`, {
+        tokenCount: whitelistTokenAddresses.size,
       });
 
       // 批量查询事件日志（每批 1000 个区块）
@@ -222,6 +247,12 @@ export class BSCScannerService {
             try {
               const from = ethers.getAddress('0x' + log.topics[1].slice(26));
               const to = ethers.getAddress('0x' + log.topics[2].slice(26));
+              const tokenAddress = log.address.toLowerCase();
+
+              // 检查 Token 地址是否在白名单中（如果白名单有 tokenAddress，则必须匹配）
+              if (whitelistTokenAddresses.size > 0 && !whitelistTokenAddresses.has(tokenAddress)) {
+                continue; // 跳过不在白名单中的 Token
+              }
 
               // 检查是否涉及白名单地址
               const fromLower = from.toLowerCase();
@@ -322,6 +353,24 @@ export class BSCScannerService {
     const whitelist = await whitelistService.getWhitelist('BSC');
     const allTransfers: TransferRecord[] = [];
 
+    // 获取所有白名单中的 tokenAddress（只扫描指定的 Token）
+    const whitelistTokenAddresses = new Set<string>();
+    whitelist.forEach((item) => {
+      if (item.tokenAddress) {
+        whitelistTokenAddresses.add(item.tokenAddress.toLowerCase());
+      }
+    });
+
+    // 只扫描白名单中指定的 tokenAddress，如果没有则直接返回
+    if (whitelistTokenAddresses.size === 0) {
+      logger.warn('白名单中没有 tokenAddress，跳过扫描（只扫描 tokenAddress 指定的代币转账）');
+      return [];
+    }
+
+    logger.info(`只扫描以下 Token: ${Array.from(whitelistTokenAddresses).join(', ')}`, {
+      tokenCount: whitelistTokenAddresses.size,
+    });
+
     // 获取当前区块号
     const currentBlock = await this.getCurrentBlockNumber();
     const safeEndBlock = Math.min(endBlock, currentBlock - config.networks.bsc.blockConfirmations);
@@ -360,6 +409,14 @@ export class BSCScannerService {
             const transfers = this.parseTransferLogs(receipt.logs);
 
             for (const transfer of transfers) {
+              // 检查 Token 地址是否在白名单中（如果白名单有 tokenAddress，则必须匹配）
+              if (whitelistTokenAddresses.size > 0) {
+                const tokenAddressLower = transfer.tokenAddress.toLowerCase();
+                if (!whitelistTokenAddresses.has(tokenAddressLower)) {
+                  continue; // 跳过不在白名单中的 Token
+                }
+              }
+
               // 检查是否涉及白名单地址
               const fromWhitelisted = await whitelistService.isWhitelistedAddress(
                 transfer.from,
@@ -441,18 +498,45 @@ export class BSCScannerService {
   }
 
   /**
+   * 计算当天的起始区块号
+   * BSC 出块时间约 3 秒，一天约 28800 个区块
+   */
+  private async calculateTodayStartBlock(): Promise<number> {
+    const currentBlock = await this.getCurrentBlockNumber();
+    const blocksPerDay = 28800; // 24 * 60 * 60 / 3 ≈ 28800
+    return Math.max(0, currentBlock - blocksPerDay);
+  }
+
+  /**
    * 执行扫描
+   * 默认扫描当天的数据（从今天 00:00 到当前区块）
    */
   async scan(): Promise<TransferRecord[]> {
     const currentBlock = await this.getCurrentBlockNumber();
-    const startBlock = this.lastScannedBlock || currentBlock - config.scan.blockRange;
+    
+    // 优先使用 lastScannedBlock，如果没有则扫描当天数据
+    let startBlock: number;
+    if (this.lastScannedBlock > 0) {
+      // 有上次扫描记录，从上次扫描的区块继续
+      startBlock = this.lastScannedBlock;
+      logger.info('从上次扫描的区块继续', { lastScannedBlock: this.lastScannedBlock });
+    } else {
+      // 没有上次扫描记录，扫描当天数据
+      startBlock = await this.calculateTodayStartBlock();
+      logger.info('扫描当天数据', { 
+        startBlock, 
+        currentBlock,
+        blocksToScan: currentBlock - startBlock,
+        estimatedHours: ((currentBlock - startBlock) * 3 / 3600).toFixed(2)
+      });
+    }
 
     let transfers: TransferRecord[];
     if (config.scan.mode === 'transfers') {
-      // 只扫描转账事件（更快）
+      // 只扫描转账事件（更快，RPC 使用量更少）
       transfers = await this.scanTransfersByEvents(startBlock, currentBlock);
     } else {
-      // 扫描所有区块
+      // 扫描所有区块（较慢，RPC 使用量更多）
       transfers = await this.scanBlockRange(startBlock, currentBlock);
     }
 

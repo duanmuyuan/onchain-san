@@ -27,16 +27,16 @@
   "timestamp": 1705273066180,
   "date": "2026-01-15T23:57:46.180Z",
   "summary": {
-    "transactions": 3,
-    "startBlock": 35000000,
-    "endBlock": 35001000,
-    "duration": 12000
+        "transactions": 3,
+        "startBlock": 35000000,
+        "endBlock": 35001000,
+        "duration": 12000
   },
   "result": {
     "network": "BSC",
     "startBlock": 35000000,
     "endBlock": 35001000,
-    "transactions": [
+      "transactions": [
         {
           "txHash": "1111111111111111111111111111111111111111111111111111111111111111",
           "network": "SOL",
