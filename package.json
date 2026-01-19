@@ -8,6 +8,7 @@
     "start": "node dist/index.js",
     "dev": "tsx src/index.ts",
     "watch": "tsc --watch",
+    "env:init": "cp env.example .env",
     "test": "tsx src/test/test-scanner.ts",
     "test:scan": "tsx src/test/test-scan.ts",
     "test:usdt": "tsx src/test/test-usdt-transfer.ts",
