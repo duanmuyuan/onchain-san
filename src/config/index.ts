@@ -64,8 +64,9 @@ export const config: Config = {
     },
   },
   scan: {
-    networks: (process.env.SCAN_NETWORKS || 'BSC,SOL').split(',').map(n => n.trim()),
-    priority: (process.env.SCAN_PRIORITY || 'SOL,BSC').split(',').map(n => n.trim()),
+    // 默认只扫描 BSC，如需开启 Solana，请在 .env 中修改 SCAN_NETWORKS/SCAN_PRIORITY
+    networks: (process.env.SCAN_NETWORKS || 'BSC').split(',').map(n => n.trim()),
+    priority: (process.env.SCAN_PRIORITY || 'BSC').split(',').map(n => n.trim()),
     intervalMinutes: parseInt(process.env.SCAN_INTERVAL_MINUTES || '60', 10),
     blockRange: parseInt(process.env.SCAN_BLOCK_RANGE || '1000', 10),
     mode: (process.env.SCAN_MODE || 'transfers') as 'all' | 'transfers',
