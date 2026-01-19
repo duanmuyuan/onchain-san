@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+logs/
+*.log
+# winston-daily-rotate-file 审计文件
+logs/.*-audit.json
+# 扫描数据文件
+data/
+.DS_Store
+*.tsbuildinfo
