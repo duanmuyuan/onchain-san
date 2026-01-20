@@ -82,35 +82,35 @@ export const TEST_TOKEN_ADDRESSES = {
  */
 export const TEST_WHITELIST_DATA = [
   {
-    token: 'CMBIMINT',
+    tokenName: 'CMBIMINT',
     tokenAddress: TEST_TOKEN_ADDRESSES.BSC.CMBIMINT,
     userAddress: TEST_ADDRESSES.BSC.USER_OC_WALLET_1,
     userWhitelistAddress1: TEST_ADDRESSES.BSC.USER_BYBIT_WALLET_1,
     userWhitelistAddress2: TEST_ADDRESSES.BSC.USER_BYBIT_STAKE_WALLET_1,
   },
   {
-    token: 'CMBIMINT',
+    tokenName: 'CMBIMINT',
     tokenAddress: TEST_TOKEN_ADDRESSES.BSC.CMBIMINT,
     userAddress: TEST_ADDRESSES.BSC.USER_OC_WALLET_2,
     userWhitelistAddress1: TEST_ADDRESSES.BSC.USER_BYBIT_WALLET_2,
     userWhitelistAddress2: TEST_ADDRESSES.BSC.USER_BYBIT_STAKE_WALLET_2,
   },
   {
-    token: 'CMBIMINT',
+    tokenName: 'CMBIMINT',
     tokenAddress: TEST_TOKEN_ADDRESSES.BSC.CMBIMINT,
     userAddress: TEST_ADDRESSES.BSC.USER_OC_WALLET_3,
     userWhitelistAddress1: TEST_ADDRESSES.BSC.USER_BYBIT_WALLET_3,
     userWhitelistAddress2: TEST_ADDRESSES.BSC.USER_BYBIT_STAKE_WALLET_3,
   },
   {
-    token: 'CMBIMINT',
+    tokenName: 'CMBIMINT',
     tokenAddress: TEST_TOKEN_ADDRESSES.SOL.CMBIMINT,
     userAddress: TEST_ADDRESSES.SOL.USER_OC_WALLET_1,
     userWhitelistAddress1: TEST_ADDRESSES.SOL.USER_BYBIT_WALLET_1,
     userWhitelistAddress2: TEST_ADDRESSES.SOL.USER_BYBIT_STAKE_WALLET_1,
   },
   {
-    token: 'CMBIMINT',
+    tokenName: 'CMBIMINT',
     tokenAddress: TEST_TOKEN_ADDRESSES.SOL.CMBIMINT,
     userAddress: TEST_ADDRESSES.SOL.USER_OC_WALLET_2,
     userWhitelistAddress1: TEST_ADDRESSES.SOL.USER_BYBIT_WALLET_2,

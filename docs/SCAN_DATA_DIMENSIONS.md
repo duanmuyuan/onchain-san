@@ -37,7 +37,7 @@
 
 | 字段 | 类型 | 说明 | 示例 |
 |------|------|------|------|
-| `token` | string? | Token 名称（可选） | `USDT` |
+| `tokenName` | string? | Token 名称（可选） | `USDT` |
 | `tokenAddress` | string? | Token 合约地址（可选） | `0x55d398326f99059fF775485246999027B3197955` |
 | `userAddress` | string | 用户 OC 钱包地址 | `0x1111...1111` |
 | `userWhitelistAddress1` | string | 用户 Bybit 钱包地址 | `0x2222...2222` |
@@ -211,7 +211,7 @@
   "status": "success",
   "direction": "OC_TO_BYBIT",
   "whitelistItem": {
-    "token": "USDT",
+    "tokenName": "USDT",
     "tokenAddress": "0x55d398326f99059fF775485246999027B3197955",
     "userAddress": "0x1E4a6c1bdF4e430D3B953938187860B47fc08A32",
     "userWhitelistAddress1": "0x84f219eed2257f537e671460cb27f6da5dadae3f",

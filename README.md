@@ -279,7 +279,7 @@ apiToken: your_api_token
   "message": "success",
   "data": [
     {
-      "token": "CMBIMINT",
+      "tokenName": "CMBIMINT",
       "tokenAddress": "0x...",
       "userAddress": "0x...",
       "userWhitelistAddress1": "0x...",

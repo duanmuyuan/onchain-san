@@ -49,7 +49,7 @@
           "status": "success",
           "direction": "OC_TO_BYBIT",
           "whitelistItem": {
-            "token": "CMBIMINT",
+            "tokenName": "CMBIMINT",
             "tokenAddress": "CMBIMINT111111111111111111111111111111111111",
             "userAddress": "USER_OC_WALLET_1",
             "userWhitelistAddress1": "USER_BYBIT_WALLET_1",
@@ -88,7 +88,7 @@
       "status": "success",
       "direction": "OC_TO_BYBIT",
       "whitelistItem": {
-        "token": "CMBIMINT",
+        "tokenName": "CMBIMINT",
         "tokenAddress": "0x1234567890123456789012345678901234567890",
         "userAddress": "0x1111111111111111111111111111111111111111",
         "userWhitelistAddress1": "0xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
@@ -107,7 +107,7 @@
       "status": "success",
       "direction": "BYBIT_TO_STAKE",
       "whitelistItem": {
-        "token": "CMBIMINT",
+        "tokenName": "CMBIMINT",
         "tokenAddress": "0x1234567890123456789012345678901234567890",
         "userAddress": "0x1111111111111111111111111111111111111111",
         "userWhitelistAddress1": "0xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
@@ -149,7 +149,7 @@
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
-| `token` | string? | Token 名称（可选） |
+| `tokenName` | string? | Token 名称（可选） |
 | `tokenAddress` | string? | Token 合约地址（可选） |
 | `userAddress` | string | 用户 OC 钱包地址 |
 | `userWhitelistAddress1` | string | 用户 Bybit 钱包地址 |

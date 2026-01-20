@@ -2,7 +2,7 @@
  * 白名单项
  */
 export interface WhitelistItem {
-  token?: string; // 代币名称
+  tokenName?: string; // 代币名称
   tokenAddress?: string; // Token 地址 - 代币地址
   userAddress: string; // 用户 OC 钱包地址
   userWhitelistAddress1: string; // 用户 Bybit 钱包地址
