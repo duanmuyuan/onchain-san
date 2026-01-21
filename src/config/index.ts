@@ -54,7 +54,7 @@ export const config: Config = {
   networks: {
     bsc: {
       rpcUrl: process.env.BSC_RPC_URL || 'https://bsc-dataseed1.binance.org',
-      rpcUrlBackup: process.env.BSC_RPC_URL_BACKUP || 'https://bsc-dataseed2.binance.org',
+      rpcUrlBackup: process.env.BSC_RPC_URL_BACKUP || 'https://bsc-dataseed.bnbchain.org',
       blockConfirmations: parseInt(process.env.BSC_BLOCK_CONFIRMATIONS || '12', 10),
     },
     sol: {

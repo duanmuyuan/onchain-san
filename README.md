@@ -8,6 +8,7 @@
 - ✅ 可配置的定时任务（支持 Cron 表达式）
 - ✅ 自动识别转账方向（OC ↔ Bybit ↔ 质押钱包 ↔ 财务钱包）
 - ✅ 白名单地址过滤和验证
+- ✅ 扫链结果上报 `addUserMortgageScan` 接口
 - ✅ 详细的日志记录（支持日志轮转）
 - ✅ 自动故障转移（主 RPC 节点失败时切换到备用节点）
 - ✅ 可配置的扫描优先级（优先执行 SOL 或 BSC）
@@ -20,11 +21,13 @@ onchain-san/
 │   ├── config/           # 配置文件
 │   │   └── index.ts      # 配置管理
 │   ├── services/         # 核心服务
-│   │   ├── whitelist.service.ts    # 白名单查询服务
-│   │   ├── bsc-scanner.service.ts  # BSC 链扫描服务
-│   │   ├── sol-scanner.service.ts  # Solana 链扫描服务
-│   │   ├── scanner.service.ts      # 统一扫描服务
-│   │   └── scheduler.service.ts    # 定时任务调度服务
+│   │   ├── whitelist.service.ts       # 白名单查询服务
+│   │   ├── bsc-scanner.service.ts     # BSC 链扫描服务
+│   │   ├── sol-scanner.service.ts     # Solana 链扫描服务
+│   │   ├── scanner.service.ts         # 统一扫描服务
+│   │   ├── scheduler.service.ts       # 定时任务调度服务
+│   │   ├── storage.service.ts         # 扫描结果与转账存储
+│   │   └── mortgage-scan-api.service.ts # 扫链数据上报 addUserMortgageScan
 │   ├── types/            # TypeScript 类型定义
 │   │   └── index.ts
 │   ├── utils/            # 工具函数
@@ -63,7 +66,7 @@ BYBIT_FINANCE_ADDRESS=0x0000000000000000000000000000000000000000
 
 # BSC 链配置
 BSC_RPC_URL=https://bsc-dataseed1.binance.org
-BSC_RPC_URL_BACKUP=https://bsc-dataseed2.binance.org
+BSC_RPC_URL_BACKUP=https://bsc-dataseed.bnbchain.org
 
 # Solana 链配置
 SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
@@ -288,6 +291,34 @@ apiToken: your_api_token
   ]
 }
 ```
+
+### 扫链数据上报接口
+
+**接口地址**: `POST /api/wallet/v1/addUserMortgageScan`
+
+**请求头**:
+```
+apiToken: {API_TOKEN}
+Content-Type: application/json
+```
+
+**Body**（每笔扫描到的转账一条）:
+```json
+{
+  "from": "0x...",
+  "to": "0x...",
+  "type": 12,
+  "amount": 10000,
+  "tokenName": "OC_TEST",
+  "txHash": "0x...",
+  "txTime": 1705273000,
+  "tokenAddress": "0x..."
+}
+```
+
+**type 与转账方向**：12=OC→Bybit，21=Bybit→OC，23=Bybit→质押，32=质押→Bybit，34=质押→财务。`UNKNOWN` 不上报。
+
+扫描完成后会自动将每笔相关转账上报至该接口；`API_TOKEN` 与白名单接口相同（`API_TOKEN` 环境变量）。
 
 ## 部署
 

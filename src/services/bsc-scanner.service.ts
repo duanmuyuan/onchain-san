@@ -222,37 +222,41 @@ export class BSCScannerService {
       });
 
       // 批量查询事件日志（每批 1000 个区块）
+      // 注意：一些 RPC 节点要求在查询事件日志时指定合约地址
       const batchSize = 1000;
+      const tokenAddressesArray = Array.from(whitelistTokenAddresses);
+      
       for (let fromBlock = startBlock; fromBlock <= safeEndBlock; fromBlock += batchSize) {
         const toBlock = Math.min(fromBlock + batchSize - 1, safeEndBlock);
         logger.debug(`查询事件日志批次: ${fromBlock} - ${toBlock}`);
 
-        try {
-          // 查询 Transfer 事件
-          const filter = {
-            fromBlock,
-            toBlock,
-            topics: [transferEventSignature] as any,
-          };
+        // 为每个 Token 合约地址分别查询（一些 RPC 节点要求指定地址）
+        for (const tokenAddress of tokenAddressesArray) {
+          try {
+            // 查询指定 Token 合约的 Transfer 事件
+            const filter = {
+              fromBlock,
+              toBlock,
+              address: tokenAddress, // 指定合约地址（某些 RPC 节点要求）
+              topics: [transferEventSignature] as any,
+            };
 
-          const logs = await this.provider.getLogs(filter).catch(async (error: any) => {
-            logger.warn('主 RPC 节点失败，尝试备用节点', { error: error.message });
-            return await this.providerBackup.getLogs(filter);
-          });
+            const logs = await this.provider.getLogs(filter).catch(async (error: any) => {
+              logger.warn('主 RPC 节点失败，尝试备用节点', { 
+                error: error.message,
+                tokenAddress 
+              });
+              return await this.providerBackup.getLogs(filter);
+            });
 
-          logger.debug(`批次 ${fromBlock}-${toBlock} 发现 ${logs.length} 个 Transfer 事件`);
+            logger.debug(`批次 ${fromBlock}-${toBlock} (Token: ${tokenAddress}) 发现 ${logs.length} 个 Transfer 事件`);
 
-          // 处理每个事件
-          for (const log of logs) {
-            try {
-              const from = ethers.getAddress('0x' + log.topics[1].slice(26));
-              const to = ethers.getAddress('0x' + log.topics[2].slice(26));
-              const tokenAddress = log.address.toLowerCase();
-
-              // 检查 Token 地址是否在白名单中（如果白名单有 tokenAddress，则必须匹配）
-              if (whitelistTokenAddresses.size > 0 && !whitelistTokenAddresses.has(tokenAddress)) {
-                continue; // 跳过不在白名单中的 Token
-              }
+            // 处理每个事件
+            for (const log of logs) {
+              try {
+                const from = ethers.getAddress('0x' + log.topics[1].slice(26));
+                const to = ethers.getAddress('0x' + log.topics[2].slice(26));
+                // Token 地址已经在 filter 中过滤，无需再次检查
 
               // 检查是否涉及白名单地址
               const fromLower = from.toLowerCase();
@@ -317,12 +321,14 @@ export class BSCScannerService {
               });
             }
           }
-        } catch (error: any) {
-          logger.error('查询事件日志失败', {
-            fromBlock,
-            toBlock,
-            error: error.message,
-          });
+          } catch (error: any) {
+            logger.error('查询事件日志失败', {
+              fromBlock,
+              toBlock,
+              tokenAddress,
+              error: error.message,
+            });
+          }
         }
       }
     } catch (error: any) {

@@ -20,6 +20,7 @@
     "test:query": "tsx src/test/query-transfers-between-addresses.ts",
     "test:diagnose": "tsx src/test/diagnose-query-issue.ts",
     "test:data": "tsx -e \"import('./src/test/test-data').then(d => console.log(JSON.stringify(d, null, 2)))\"",
+    "test:bsc:mock": "tsx src/test/test-bsc-with-mock.ts",
     "test:compiled": "node dist/test/test-scanner.js",
     "test:scan:compiled": "node dist/test/test-scan.js"
   },

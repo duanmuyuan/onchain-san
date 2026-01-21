@@ -161,6 +161,6 @@ A:
 
 ## 下一步
 
-- 阅读 [README.md](./README.md) 了解详细功能
+- 阅读 [README.md](../README.md) 了解详细功能与 API 说明
 - 配置生产环境部署
 - 设置监控和告警

@@ -94,7 +94,22 @@ npm run test:data
 ```bash
 # 运行扫描测试（需要 RPC 节点）
 npm run test:scan
+
+# 使用 Mock 白名单跑 BSC 扫描（不依赖 getWhitelist API）
+npm run test:bsc:mock
 ```
+
+### 3. 查询类脚本（需 RPC 或 BSCScan，见 [REGISTER_BSCSCAN_API_KEY](REGISTER_BSCSCAN_API_KEY.md)）
+
+| 命令 | 说明 |
+|------|------|
+| `npm run test:usdt` | RPC 查询两地址间 USDT 转账 |
+| `npm run test:usdt:api` | BSCScan API 查询 USDT 转账 |
+| `npm run test:token` | 查询任意 Token 转账 |
+| `npm run test:query` | 查询两地址间转账（query-transfers-between-addresses） |
+| `npm run test:txhash` | 按 txHash 查询 |
+| `npm run test:address` | 检查地址信息 |
+| `npm run test:diagnose` | 诊断 BSCScan/查询 问题 |
 
 ## 测试用例
 

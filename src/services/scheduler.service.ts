@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import { config } from '../config';
 import { logger } from '../utils/logger';
 import { TransferRecord } from '../types';
+import { mortgageScanApiService } from './mortgage-scan-api.service';
 import { scannerService } from './scanner.service';
 import { storageService } from './storage.service';
 
@@ -152,6 +153,26 @@ export class SchedulerService {
               result.transactions as TransferRecord[],
               result.network
             );
+          }
+        }
+
+        // 将扫链数据上报至 addUserMortgageScan 接口
+        for (const result of results) {
+          if (result.transactions.length > 0) {
+            try {
+              const report = await mortgageScanApiService.addUserMortgageScanBatch(
+                result.transactions as TransferRecord[]
+              );
+              logger.info('扫链数据已上报 addUserMortgageScan', {
+                network: result.network,
+                ...report,
+              });
+            } catch (err: any) {
+              logger.error('上报 addUserMortgageScan 失败', {
+                network: result.network,
+                error: err?.message || String(err),
+              });
+            }
           }
         }
       } catch (error: any) {

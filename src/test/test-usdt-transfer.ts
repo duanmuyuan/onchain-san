@@ -38,14 +38,13 @@ async function queryUSDTTransfers() {
     blockRange: SCAN_BLOCK_RANGE,
   });
 
-  // 使用更可靠的公共 RPC 节点
+  // 使用 BNB Chain 官方及公共 RPC（binance.org 已迁移至 bnbchain.org）
   const rpcUrls = [
-    'https://bsc-dataseed1.binance.org',
-    'https://bsc-dataseed2.binance.org',
-    'https://bsc-dataseed3.binance.org',
-    'https://bsc-dataseed4.binance.org',
-    'https://bsc-dataseed1.defibit.io',
-    'https://bsc-dataseed1.ninicoin.io',
+    'https://bsc-dataseed.bnbchain.org',
+    'https://bsc-dataseed.nariox.org',
+    'https://bsc-dataseed.defibit.io',
+    'https://bsc-dataseed.ninicoin.io',
+    'https://bsc-rpc.publicnode.com',
   ];
 
   // 尝试连接 RPC 节点（带超时控制）

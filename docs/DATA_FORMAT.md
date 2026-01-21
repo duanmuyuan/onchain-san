@@ -1,8 +1,8 @@
 # 扫描数据格式说明
 
-## 数据存储位置
+## 数据存储与上报
 
-扫描结果会保存在以下位置：
+扫描结果会保存在以下位置，且每条相关转账会同时上报至 `POST /api/wallet/v1/addUserMortgageScan`（见根目录 README 的「扫链数据上报接口」）。
 
 1. **扫描结果文件**: `./data/scan-results-{network}-{timestamp}.json`（每个网络一个文件）
    - BSC: `scan-results-bsc-{timestamp}.json`

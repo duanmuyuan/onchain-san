@@ -27,6 +27,8 @@
 ┌───▼────────▼───┐
 │WhitelistService│  ← 白名单查询服务
 └────────────────┘
+
+Scheduler 在扫描完成后还会调用：StorageService（落盘）、MortgageScanApiService（POST addUserMortgageScan 上报扫链数据）。
 ```
 
 ## 核心模块说明
@@ -165,6 +167,19 @@ Query: network=BSC|SOL (可选)
 - 任务状态查询
 - 优雅关闭支持
 
+### 8. 扫链上报服务 (`src/services/mortgage-scan-api.service.ts`)
+
+**功能：**
+- 将扫描到的转账记录上报至 `POST /api/wallet/v1/addUserMortgageScan`
+- 请求头 `apiToken` 使用 `config.api.token`（与白名单接口相同）
+- 将 `TransferDirection` 映射为接口 `type`：OC_TO_BYBIT→12，BYBIT_TO_OC→21，BYBIT_TO_STAKE→23，STAKE_TO_BYBIT→32，STAKE_TO_FINANCE→34；`UNKNOWN` 不上报
+
+**调用时机：** 在 Scheduler 的 `executeScan` 中，保存完扫描结果与转账文件后，按网络批量上报。
+
+### 9. 存储服务 (`src/services/storage.service.ts`)
+
+**功能：** 将扫描结果与转账记录写入 `./data` 目录，支持按网络、按日期的文件命名与去重，以及过期数据清理。
+
 ## 转账方向识别逻辑
 
 ### 转账方向类型
@@ -212,9 +227,11 @@ Query: network=BSC|SOL (可选)
    ↓
 4. 汇总结果
    ↓
-5. 记录日志
+5. 保存到文件（StorageService：scan-results、transfers）
    ↓
-6. （可选）保存到数据库/发送通知
+6. 上报 addUserMortgageScan（MortgageScanApiService，每条转账一条）
+   ↓
+7. 记录日志
 ```
 
 ### 交易处理流程
