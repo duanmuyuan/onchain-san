@@ -129,41 +129,59 @@ export class BSCScannerService {
         item.userWhitelistAddress2.toLowerCase() === normalizedTo
     );
 
-    // OC 钱包 -> Bybit 钱包
-    if (fromItem && toItem && fromItem.userAddress.toLowerCase() === normalizedFrom) {
+    // OC 钱包 -> Bybit 钱包（同一用户的 OC → Bybit）
+    if (
+      fromItem &&
+      fromItem.userAddress.toLowerCase() === normalizedFrom &&
+      fromItem.userWhitelistAddress1?.toLowerCase() === normalizedTo
+    ) {
       return 'OC_TO_BYBIT';
     }
 
-    // Bybit 钱包 -> OC 钱包
-    if (fromItem && toItem && toItem.userAddress.toLowerCase() === normalizedTo) {
+    // Bybit 钱包 -> OC 钱包（同一用户的 Bybit → OC）
+    if (
+      fromItem &&
+      fromItem.userWhitelistAddress1?.toLowerCase() === normalizedFrom &&
+      fromItem.userAddress.toLowerCase() === normalizedTo
+    ) {
       return 'BYBIT_TO_OC';
     }
 
-    // Bybit 钱包 -> Bybit 质押钱包
+    // Bybit 钱包 -> Bybit 质押钱包（同一用户）
     if (
       fromItem &&
-      toItem &&
-      fromItem.userWhitelistAddress1.toLowerCase() === normalizedFrom &&
-      toItem.userWhitelistAddress2.toLowerCase() === normalizedTo
+      fromItem.userWhitelistAddress1?.toLowerCase() === normalizedFrom &&
+      fromItem.userWhitelistAddress2?.toLowerCase() === normalizedTo
     ) {
       return 'BYBIT_TO_STAKE';
     }
 
-    // Bybit 质押钱包 -> Bybit 钱包
+    // Bybit 质押钱包 -> Bybit 钱包（同一用户）
     if (
       fromItem &&
-      toItem &&
-      fromItem.userWhitelistAddress2.toLowerCase() === normalizedFrom &&
-      toItem.userWhitelistAddress1.toLowerCase() === normalizedTo
+      fromItem.userWhitelistAddress2?.toLowerCase() === normalizedFrom &&
+      fromItem.userWhitelistAddress1?.toLowerCase() === normalizedTo
     ) {
       return 'STAKE_TO_BYBIT';
     }
 
-    // Bybit 质押钱包 -> Bybit 财务钱包
-    if (fromItem && normalizedTo === normalizedFinance) {
+    // Bybit 质押钱包 -> Bybit 财务钱包（to 为配置的财务地址）
+    if (
+      fromItem &&
+      fromItem.userWhitelistAddress2?.toLowerCase() === normalizedFrom &&
+      normalizedTo === normalizedFinance
+    ) {
       return 'STAKE_TO_FINANCE';
     }
 
+    logger.debug('identifyTransferDirection 未匹配，返回 UNKNOWN', {
+      from: normalizedFrom,
+      to: normalizedTo,
+      hasFromItem: !!fromItem,
+      hasToItem: !!toItem,
+      toIsFinance: normalizedTo === normalizedFinance,
+      financeAddr: config.bybit.financeAddress ? `${config.bybit.financeAddress.slice(0, 10)}...` : '未配置',
+    });
     return 'UNKNOWN';
   }
 

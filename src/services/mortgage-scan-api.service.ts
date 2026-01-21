@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { config } from '../config';
-import { TransferDirection, TransferRecord } from '../types';
+import { TransferDirection, TransferRecord, WhitelistItem } from '../types';
 import { logger } from '../utils/logger';
 
 /**
@@ -30,6 +30,7 @@ export interface AddUserMortgageScanBody {
   txTime: number;
   tokenAddress: string;
   network: 'BSC' | 'SOL';
+  whitelistItem?: WhitelistItem;
 }
 
 /**
@@ -80,6 +81,7 @@ export class MortgageScanApiService {
       txTime: record.blockTime,
       tokenAddress: record.tokenAddress || '',
       network: record.network,
+      whitelistItem: record.whitelistItem,
     };
   }
 

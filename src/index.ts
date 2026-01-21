@@ -18,7 +18,7 @@ async function main() {
   // 启动定时任务
   try {
     schedulerService.start();
-    logger.info('服务已启动，等待定时任务触发...');
+    logger.info('服务已启动，已触发首次扫描，并按 Cron 定时执行');
   } catch (error: any) {
     logger.error('启动服务失败', {
       error: error.message,

@@ -54,8 +54,10 @@ export class SchedulerService {
       timezone: 'Asia/Shanghai',
     });
 
-    // 立即执行一次（可选）
-    // this.executeScan();
+    // 启动时先扫一次，再按 Cron 定时执行
+    this.triggerScan().catch((err: any) =>
+      logger.error('启动时首次扫描失败', { error: err?.message })
+    );
   }
 
   /**
