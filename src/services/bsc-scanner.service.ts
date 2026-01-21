@@ -504,32 +504,30 @@ export class BSCScannerService {
   }
 
   /**
-   * 计算当天的起始区块号
-   * BSC 出块时间约 3 秒，一天约 28800 个区块
+   * 计算首次扫描的起始区块号（最近 3 天）
+   * BSC 出块时间约 3 秒，一天约 28800 个区块，3 天约 86400
    */
   private async calculateTodayStartBlock(): Promise<number> {
     const currentBlock = await this.getCurrentBlockNumber();
-    const blocksPerDay = 28800; // 24 * 60 * 60 / 3 ≈ 28800
-    return Math.max(0, currentBlock - blocksPerDay);
+    const blocksPer3Days = 28800 * 3; // 86400
+    return Math.max(0, currentBlock - blocksPer3Days);
   }
 
   /**
    * 执行扫描
-   * 默认扫描当天的数据（从今天 00:00 到当前区块）
+   * 有 lastScannedBlock 则从该区块续扫；否则扫描最近 3 天数据
    */
   async scan(): Promise<TransferRecord[]> {
     const currentBlock = await this.getCurrentBlockNumber();
     
-    // 优先使用 lastScannedBlock，如果没有则扫描当天数据
+    // 优先使用 lastScannedBlock，如果没有则扫描最近 3 天
     let startBlock: number;
     if (this.lastScannedBlock > 0) {
-      // 有上次扫描记录，从上次扫描的区块继续
       startBlock = this.lastScannedBlock;
       logger.info('从上次扫描的区块继续', { lastScannedBlock: this.lastScannedBlock });
     } else {
-      // 没有上次扫描记录，扫描当天数据
       startBlock = await this.calculateTodayStartBlock();
-      logger.info('扫描当天数据', { 
+      logger.info('扫描最近 3 天数据', { 
         startBlock, 
         currentBlock,
         blocksToScan: currentBlock - startBlock,

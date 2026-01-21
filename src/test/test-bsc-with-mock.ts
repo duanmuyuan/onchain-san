@@ -6,6 +6,7 @@
 import { ethers } from 'ethers';
 import { config } from '../config';
 import { bscScannerService } from '../services/bsc-scanner.service';
+import { mortgageScanApiService } from '../services/mortgage-scan-api.service';
 import { whitelistService } from '../services/whitelist.service';
 import { logger } from '../utils/logger';
 import {
@@ -123,6 +124,10 @@ async function testBSCScan() {
       });
       
       logger.info('转账方向统计', directionStats);
+
+      // 上报到 addUserMortgageScan（使用 .env 的 API_BASE_URL、API_TOKEN）
+      const report = await mortgageScanApiService.addUserMortgageScanBatch(transfers);
+      logger.info('addUserMortgageScan 上报', report);
     } else {
       logger.warn('未发现相关转账记录', {
         message: '可能原因：1. 扫描范围内没有相关交易 2. 地址或 Token 配置不正确',
