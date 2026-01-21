@@ -54,8 +54,16 @@ export class WhitelistService {
         params,
       });
 
-      if (response.data.code !== 0 && response.data.code !== 200) {
-        throw new Error(`API 返回错误: ${response.data.message} (code: ${response.data.code})`);
+      const cd = response.data?.code;
+      const msg = (response.data as any)?.message ?? (response.data as any)?.msg ?? '';
+
+      if (cd !== 0 && cd !== 200) {
+        logger.warn('getWhitelist 接口返回非成功', {
+          code: cd,
+          message: msg || '(无)',
+          data: response.data,
+        });
+        throw new Error(`API 返回错误: ${msg || '未知'} (code: ${cd})`);
       }
 
       const whitelist = response.data.data || [];
@@ -70,11 +78,18 @@ export class WhitelistService {
         network: network || 'ALL',
       });
 
+      console.log(whitelist);
+      console.log(response.data);
+
       return whitelist;
     } catch (error: any) {
+      const res = error?.response?.data;
       logger.error('获取白名单数据失败', {
         network,
         error: error.message,
+        apiCode: res?.code,
+        apiMessage: res?.message ?? res?.msg,
+        apiBody: res ? JSON.stringify(res).slice(0, 500) : undefined,
         stack: error.stack,
       });
 

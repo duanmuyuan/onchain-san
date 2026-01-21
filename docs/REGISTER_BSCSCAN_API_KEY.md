@@ -49,13 +49,7 @@ echo "BSCSCAN_API_KEY=your_api_key_here" >> .env
 
 ### 7. 验证配置
 
-运行诊断工具验证：
-
-```bash
-npm run test:diagnose
-```
-
-如果看到 "✅ 已设置 BSCScan API Key"，说明配置成功。
+配置后，`test:address`、`test:specific` 等使用 BSCScan 的脚本会优先采用该 Key，以减轻限流。
 
 ## 免费版 API Key 限制
 
@@ -106,14 +100,4 @@ npm run test:diagnose
 
 ## 完成注册后
 
-注册并配置 API Key 后，运行：
-
-```bash
-# 诊断检查
-npm run test:diagnose
-
-# 查询转账记录
-npm run test:query
-```
-
-应该就能成功查询到两个地址之间的转账记录了！
+在 `.env` 中配置 `BSCSCAN_API_KEY` 后，`npm run test:address`、`npm run test:specific` 等脚本会使用该 Key 调用 BSCScan，以减少限流。

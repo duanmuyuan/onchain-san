@@ -18,7 +18,7 @@
 `transfers` / `all` 模式的 RPC 调用估算与建议。
 
 ### [BSCScan API Key 注册](REGISTER_BSCSCAN_API_KEY.md)
-BSCScan API Key 注册与配置（可选，用于部分查询类测试脚本）。
+BSCScan API Key 注册与配置（可选，`test:address`、`test:specific` 等会用到）。
 
 ### [测试说明](TEST.md)
 测试脚本说明与运行方式。

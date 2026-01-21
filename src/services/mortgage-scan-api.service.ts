@@ -29,6 +29,7 @@ export interface AddUserMortgageScanBody {
   txHash: string;
   txTime: number;
   tokenAddress: string;
+  network: 'BSC' | 'SOL';
 }
 
 /**
@@ -78,6 +79,7 @@ export class MortgageScanApiService {
       txHash: record.txHash,
       txTime: record.blockTime,
       tokenAddress: record.tokenAddress || '',
+      network: record.network,
     };
   }
 
