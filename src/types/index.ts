@@ -54,6 +54,7 @@ export type TransferDirection =
   | 'BYBIT_TO_STAKE' // 用户 Bybit 钱包 -> 用户 Bybit 抵押钱包
   | 'STAKE_TO_BYBIT' // 用户 Bybit 抵押钱包 -> 用户 Bybit 钱包
   | 'STAKE_TO_FINANCE' // 用户 Bybit 抵押钱包 -> Bybit 财务钱包
+  | 'FINANCE_TO_OC_SERVICE' // Bybit 财务钱包 -> OC 服务钱包（均为公共地址）
   | 'UNKNOWN'; // 未知方向
 
 /**

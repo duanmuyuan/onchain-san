@@ -48,10 +48,10 @@ npm install
 
 ### 2. 配置环境变量
 
-复制 `.env.example` 并创建 `.env` 文件：
+复制 `env.example` 并创建 `.env` 文件（或按「两套环境」分别建 `.env.mainnet` / `.env.testnet`）：
 
 ```bash
-cp .env.example .env
+cp env.example .env
 ```
 
 编辑 `.env` 文件，配置以下参数：
@@ -106,16 +106,49 @@ SCAN_MODE=transfers
 npm run build
 ```
 
+## 两套环境（mainnet / testnet）
+
+两套环境仅下列 5 项不同，其余配置相同：`API_BASE_URL`、`BSC_RPC_URL`、`BSC_RPC_URL_BACKUP`、`BYBIT_FINANCE_ADDRESS`、`OC_SERVICE_ADDRESS`。
+
+| 项目 | mainnet | testnet |
+|------|---------|---------|
+| API_BASE_URL | https://onchaindao.finance | https://test1.onchaindao.finance |
+| BSC RPC | bsc-rpc.publicnode.com / bsc-dataseed.bnbchain.org | bsc-testnet-rpc.publicnode.com / bsc-testnet-dataseed.bnbchain.org |
+| BYBIT_FINANCE_ADDRESS / OC_SERVICE_ADDRESS | 主网地址 | 测试网地址 |
+
+**配置：**
+
+```bash
+cp env.mainnet.example .env.mainnet
+cp env.testnet.example .env.testnet
+# 编辑 .env.mainnet、.env.testnet 中的 API_TOKEN、BYBIT_FINANCE_ADDRESS、OC_SERVICE_ADDRESS 等
+```
+
+**命令：**
+
+| 命令 | 说明 |
+|------|------|
+| `npm run start:mainnet` | 生产：主网定时扫链（读 .env.mainnet） |
+| `npm run start:testnet` | 生产：测试网定时扫链（读 .env.testnet） |
+| `npm run dev:mainnet` | 开发：主网 |
+| `npm run dev:testnet` | 开发：测试网 |
+| `npm run scan:mainnet` | 一次性扫链+上报（主网） |
+| `npm run scan:testnet` | 一次性扫链+上报（测试网） |
+
+不指定 `ENV_FILE` 时使用 `.env`（默认可与 mainnet 一致）。
+
 ## 使用方法
 
 ### 启动服务
 
 ```bash
-# 开发模式（使用 ts-node）
+# 开发模式（使用 tsx）
 npm run dev
+# 或指定环境：npm run dev:mainnet | npm run dev:testnet
 
 # 生产模式（使用编译后的代码）
 npm start
+# 或指定环境：npm run start:mainnet | npm run start:testnet
 ```
 
 ### 定时任务配置

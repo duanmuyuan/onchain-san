@@ -6,16 +6,23 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
+    "start:mainnet": "cross-env ENV_FILE=.env.mainnet node dist/index.js",
+    "start:testnet": "cross-env ENV_FILE=.env.testnet node dist/index.js",
     "dev": "tsx src/index.ts",
+    "dev:mainnet": "cross-env ENV_FILE=.env.mainnet tsx src/index.ts",
+    "dev:testnet": "cross-env ENV_FILE=.env.testnet tsx src/index.ts",
     "watch": "tsc --watch",
     "env:init": "cp env.example .env",
+    "env:init:mainnet": "cp env.mainnet.example .env.mainnet",
+    "env:init:testnet": "cp env.testnet.example .env.testnet",
     "test": "tsx src/test/test-scanner.ts",
     "test:scan": "tsx src/test/test-scan.ts",
     "test:address": "tsx src/test/check-address-info.ts",
     "test:specific": "tsx src/test/test-specific-transfer.ts",
     "test:data": "tsx -e \"import('./src/test/test-data').then(d => console.log(JSON.stringify(d, null, 2)))\"",
     "test:bsc:mock": "tsx src/test/test-bsc-with-mock.ts",
-    "scan:testnet": "tsx src/test/scan-and-report-testnet.ts",
+    "scan:mainnet": "cross-env ENV_FILE=.env.mainnet tsx src/test/scan-and-report.ts",
+    "scan:testnet": "cross-env ENV_FILE=.env.testnet tsx src/test/scan-and-report.ts",
     "test:compiled": "node dist/test/test-scanner.js",
     "test:scan:compiled": "node dist/test/test-scan.js"
   },
@@ -41,6 +48,7 @@
   "devDependencies": {
     "@types/node": "^20.10.0",
     "@types/node-cron": "^3.0.11",
+    "cross-env": "^7.0.3",
     "tsx": "^4.7.0",
     "typescript": "^5.3.2"
   }

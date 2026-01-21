@@ -76,7 +76,12 @@ npm run dev
 
 ```bash
 npm start
+# 或指定环境：npm run start:mainnet | npm run start:testnet
 ```
+
+### 两套环境（mainnet / testnet）
+
+两套环境仅 5 项不同：`API_BASE_URL`、`BSC_RPC_URL`、`BSC_RPC_URL_BACKUP`、`BYBIT_FINANCE_ADDRESS`、`OC_SERVICE_ADDRESS`。复制 `env.mainnet.example` → `.env.mainnet`、`env.testnet.example` → `.env.testnet` 后，用 `npm run start:mainnet` / `npm run start:testnet`、`npm run dev:mainnet` / `npm run dev:testnet`、`npm run scan:mainnet` / `npm run scan:testnet` 分别运行。
 
 ### 使用 PM2（推荐用于生产环境）
 
@@ -84,8 +89,9 @@ npm start
 # 安装 PM2
 npm install -g pm2
 
-# 启动服务
-pm2 start dist/index.js --name onchain-scan
+# 启动服务（mainnet / testnet 二选一，通过 ENV_FILE 区分）
+ENV_FILE=.env.mainnet pm2 start dist/index.js --name onchain-scan-mainnet
+# 或: ENV_FILE=.env.testnet pm2 start dist/index.js --name onchain-scan-testnet
 
 # 查看状态
 pm2 status

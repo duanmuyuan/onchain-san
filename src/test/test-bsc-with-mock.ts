@@ -54,7 +54,10 @@ async function testBSCScan() {
     // 临时替换 RPC 地址（用于测试）
     (bscScannerService as any).provider = new ethers.JsonRpcProvider(testnetRpcUrl);
     (bscScannerService as any).providerBackup = new ethers.JsonRpcProvider(testnetRpcUrl);
-    
+
+    // 使用 Mock 的财务地址，否则 STAKE_TO_FINANCE（质押→财务）会因 BYBIT_FINANCE_ADDRESS 未配而判成 UNKNOWN
+    (config as any).bybit.financeAddress = REAL_ADDRESSES.BYBIT_FINANCE_WALLET;
+
     // 设置 Mock 白名单数据
     setupMockWhitelist();
     

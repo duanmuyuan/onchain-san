@@ -1,9 +1,9 @@
 /**
- * Bybit 财务钱包地址常量
+ * 公共地址常量（Bybit 财务、OC 服务钱包等）
  */
 
-/**
- * bybit的财务钱包地址--生产环境
- * @description bybit的财务钱包地址--生产环境
- */
+/** Bybit 财务钱包地址占位（实际由 .env BYBIT_FINANCE_ADDRESS 配置） */
 export const BYBIT_FINANCE_ADDRESS = '0x0000000000000000000000000000000000000000';
+
+/** OC 服务钱包地址占位（实际由 .env OC_SERVICE_ADDRESS 配置） */
+export const OC_SERVICE_ADDRESS = '0x0000000000000000000000000000000000000000';

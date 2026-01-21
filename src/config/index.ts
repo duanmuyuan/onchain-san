@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 
-dotenv.config();
+// 两套环境：ENV_FILE=.env.mainnet | .env.testnet，不设则用 .env
+dotenv.config({ path: process.env.ENV_FILE || '.env' });
 
 export interface Config {
   api: {
@@ -9,6 +10,10 @@ export interface Config {
   };
   bybit: {
     financeAddress: string;
+  };
+  /** OC 服务钱包地址（公共，与 Bybit 财务同级）；财务→该地址 判为 FINANCE_TO_OC_SERVICE */
+  oc: {
+    serviceAddress: string;
   };
   networks: {
     bsc: {
@@ -50,6 +55,9 @@ export const config: Config = {
   },
   bybit: {
     financeAddress: process.env.BYBIT_FINANCE_ADDRESS || '0x0000000000000000000000000000000000000000',
+  },
+  oc: {
+    serviceAddress: process.env.OC_SERVICE_ADDRESS || '0x0000000000000000000000000000000000000000',
   },
   networks: {
     bsc: {

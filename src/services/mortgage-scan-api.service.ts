@@ -10,6 +10,7 @@ import { logger } from '../utils/logger';
  * 23: 2→3  Bybit 钱包 -> Bybit 抵押钱包 (BYBIT_TO_STAKE)
  * 32: 3→2  Bybit 抵押钱包 -> Bybit 钱包 (STAKE_TO_BYBIT)
  * 34: 3→4  Bybit 抵押钱包 -> Bybit 财务钱包 (STAKE_TO_FINANCE)
+ * 35: 2→OC  Bybit 财务钱包 -> OC 服务钱包 (FINANCE_TO_OC_SERVICE)，公共地址间
  * 40: 赎回请求（向合约赎回、生成 Bybit 结算单，当前未在 TransferDirection 中）
  */
 const DIRECTION_TO_TYPE: Partial<Record<TransferDirection, number>> = {
@@ -18,6 +19,7 @@ const DIRECTION_TO_TYPE: Partial<Record<TransferDirection, number>> = {
   BYBIT_TO_STAKE: 23,
   STAKE_TO_BYBIT: 32,
   STAKE_TO_FINANCE: 34,
+  FINANCE_TO_OC_SERVICE: 40,
 };
 
 export interface AddUserMortgageScanBody {
@@ -31,6 +33,7 @@ export interface AddUserMortgageScanBody {
   tokenAddress: string;
   network: 'BSC' | 'SOL';
   whitelistItem?: WhitelistItem;
+  direction: TransferDirection;
 }
 
 /**
@@ -82,6 +85,7 @@ export class MortgageScanApiService {
       tokenAddress: record.tokenAddress || '',
       network: record.network,
       whitelistItem: record.whitelistItem,
+      direction: record.direction,
     };
   }
 

@@ -113,6 +113,8 @@ export class BSCScannerService {
     const normalizedFrom = from.toLowerCase();
     const normalizedTo = to.toLowerCase();
     const normalizedFinance = config.bybit.financeAddress.toLowerCase();
+    const normalizedOcService = config.oc.serviceAddress.toLowerCase();
+    const zero = '0x0000000000000000000000000000000000000000';
 
     // 查找相关的白名单项
     const fromItem = whitelist.find(
@@ -174,6 +176,16 @@ export class BSCScannerService {
       return 'STAKE_TO_FINANCE';
     }
 
+    // Bybit 财务钱包 -> OC 服务钱包（均为公共地址，from=财务、to=OC 服务）
+    if (
+      normalizedFinance !== zero &&
+      normalizedOcService !== zero &&
+      normalizedFrom === normalizedFinance &&
+      normalizedTo === normalizedOcService
+    ) {
+      return 'FINANCE_TO_OC_SERVICE';
+    }
+
     logger.debug('identifyTransferDirection 未匹配，返回 UNKNOWN', {
       from: normalizedFrom,
       to: normalizedTo,
@@ -228,6 +240,10 @@ export class BSCScannerService {
           whitelistTokenAddresses.add(item.tokenAddress.toLowerCase());
         }
       });
+      // 公共地址：财务、OC 服务（用于 财务→OC服务 等）
+      const zero = '0x0000000000000000000000000000000000000000';
+      if (config.bybit.financeAddress.toLowerCase() !== zero) allAddresses.add(config.bybit.financeAddress.toLowerCase());
+      if (config.oc.serviceAddress.toLowerCase() !== zero) allAddresses.add(config.oc.serviceAddress.toLowerCase());
 
       // 只扫描白名单中指定的 tokenAddress，如果没有则直接返回
       if (whitelistTokenAddresses.size === 0) {
@@ -409,6 +425,13 @@ export class BSCScannerService {
       confirmations: config.networks.bsc.blockConfirmations,
     });
 
+    const zero = '0x0000000000000000000000000000000000000000'.toLowerCase();
+    const isPublicAddr = (a: string) => {
+      const l = a.toLowerCase();
+      return (config.bybit.financeAddress.toLowerCase() !== zero && l === config.bybit.financeAddress.toLowerCase())
+        || (config.oc.serviceAddress.toLowerCase() !== zero && l === config.oc.serviceAddress.toLowerCase());
+    };
+
     // 批量扫描区块
     const batchSize = 100;
     for (let blockNum = startBlock; blockNum <= safeEndBlock; blockNum += batchSize) {
@@ -441,7 +464,7 @@ export class BSCScannerService {
                 }
               }
 
-              // 检查是否涉及白名单地址
+              // 检查是否涉及白名单地址或公共地址（财务、OC 服务）
               const fromWhitelisted = await whitelistService.isWhitelistedAddress(
                 transfer.from,
                 'BSC'
@@ -451,7 +474,7 @@ export class BSCScannerService {
                 'BSC'
               );
 
-              if (fromWhitelisted || toWhitelisted) {
+              if (fromWhitelisted || toWhitelisted || isPublicAddr(transfer.from) || isPublicAddr(transfer.to)) {
                 const direction = await this.identifyTransferDirection(
                   transfer.from,
                   transfer.to,
